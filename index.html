@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guild & Build — Executive Admin & Sales Command</title>
+    <link rel="stylesheet" href="./global/global.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for high-fidelity UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      body {
+        background-color: #0d0c0b;
+        color: #f3f4f6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      }
+      .gold-glow {
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+      }
+      .panel-bg {
+        background-color: #151413;
+        border: 1px solid #262422;
+      }
+      .input-bg {
+        background-color: #1c1a18;
+        border: 1px solid #33302b;
+      }
+      .input-bg:focus {
+        border-color: #d4af37;
+        outline: none;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0d0c0b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #262422;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #d4af37;
+      }
+      /* Mobile responsive adjustments */
+      @media (max-width: 640px) {
+        .mobile-table td {
+          padding: 0.75rem 0.5rem !important;
+          font-size: 10px !important;
+        }
+        .mobile-table th {
+          padding: 0.5rem !important;
+          font-size: 9px !important;
+        }
+        .mobile-stack {
+          flex-direction: column !important;
+          gap: 0.5rem !important;
+        }
+        .mobile-full {
+          width: 100% !important;
+        }
+        .mobile-text-sm {
+          font-size: 0.75rem !important;
+        }
+        .mobile-text-xs {
+          font-size: 0.65rem !important;
+        }
+      }
+      /* Table responsive wrapper */
+      .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .table-wrapper table {
+        min-width: 600px;
+      }
+      @media (max-width: 640px) {
+        .table-wrapper table {
+          min-width: 100%;
+        }
+      }
+      /* Mobile card view for tables */
+      @media (max-width: 640px) {
+        .mobile-card-view {
+          display: block !important;
+        }
+        .mobile-card {
+          display: block !important;
+          margin-bottom: 1rem;
+          padding: 0.75rem;
+          border: 1px solid #262422;
+          border-radius: 0.75rem;
+          background: #151413;
+        }
+        .mobile-card-row {
+          display: flex !important;
+          justify-content: space-between !important;
+          padding: 0.25rem 0 !important;
+          font-size: 10px !important;
+        }
+        .mobile-card-label {
+          color: #998f81 !important;
+          font-weight: 600 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.05em !important;
+        }
+        .mobile-card-value {
+          color: #e9e1da !important;
+          text-align: right !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+
+    <!-- ================= AUTH SECURITY OVERLAY ================= -->
+    <div id="auth-overlay" class="fixed inset-0 bg-[#0d0c0b] z-50 flex flex-col items-center justify-center p-4">
+      <div class="panel-bg p-8 rounded-2xl max-w-md w-full text-center gold-glow">
+        <div class="w-16 h-16 bg-amber-500/10 text-[#d4af37] rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-500/20">
+          <i data-lucide="lock" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-bold tracking-tight text-white">Restricted Access</h2>
+        <p class="text-stone-400 text-sm mt-1 mb-6">Enter secure terminal PIN to access Guild & Build Sales Matrix</p>
+        
+        <div class="flex justify-center gap-3 mb-6" id="pin-dots">
+          <span class="w-4 h-4 rounded-full border-2 border-stone-700 bg-transparent inline-block"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-stone-700 bg-transparent inline-block"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-stone-700 bg-transparent inline-block"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-stone-700 bg-transparent inline-block"></span>
+        </div>
+
+        <input type="password" id="pin-input" maxlength="4" autofocus class="sr-only">
+        
+        <!-- Virtual Keypad -->
+        <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">
+          <button onclick="pressKey('1')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">1</button>
+          <button onclick="pressKey('2')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">2</button>
+          <button onclick="pressKey('3')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">3</button>
+          <button onclick="pressKey('4')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">4</button>
+          <button onclick="pressKey('5')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">5</button>
+          <button onclick="pressKey('6')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">6</button>
+          <button onclick="pressKey('7')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">7</button>
+          <button onclick="pressKey('8')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">8</button>
+          <button onclick="pressKey('9')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">9</button>
+          <button onclick="clearPin()" class="py-3 font-semibold text-xs text-rose-400 panel-bg hover:bg-stone-800 rounded-xl uppercase tracking-wider">Clear</button>
+          <button onclick="pressKey('0')" class="py-3 font-semibold text-lg panel-bg hover:bg-stone-800 rounded-xl transition-all">0</button>
+          <button onclick="submitPin()" class="py-3 font-semibold text-xs text-emerald-400 panel-bg hover:bg-stone-800 rounded-xl uppercase tracking-wider">Enter</button>
+        </div>
+        <p id="auth-error" class="text-rose-500 text-xs mt-4 invisible">Invalid Authorization Credentials.</p>
+      </div>
+    </div>
+
+
+    <!-- ================= SYSTEM DISPOSITION MODAL ================= -->
+    <div id="disposition-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+      <div class="panel-bg p-6 rounded-xl max-w-md w-full border border-stone-800">
+        <div class="flex items-center justify-between mb-4 pb-2 border-b border-stone-800">
+          <h3 class="font-bold text-lg text-white flex items-center gap-2">
+            <i data-lucide="clipboard-edit" class="w-5 h-5 text-[#d4af37]"></i> Update Transmission Status
+          </h3>
+          <button onclick="closeModal()" class="text-stone-500 hover:text-stone-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        
+        <p class="text-xs text-stone-400 mb-4">Mandatory internal summary log required before concluding pipeline adjustment.</p>
+        
+        <div class="mb-4">
+          <label class="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Disposition Selection</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-disp-reached" onclick="setTargetStatus('contacted')" class="flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-400">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Reached Done
+            </button>
+            <button id="btn-disp-noreply" onclick="setTargetStatus('no-reply')" class="flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-400">
+              <i data-lucide="phone-off" class="w-4 h-4"></i> No Reply / Cold
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label for="disposition-comment" class="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Call/Interaction Comments</label>
+          <textarea id="disposition-comment" rows="4" placeholder="Detail what the user said, specific pricing indicators, requirements, or follow-up timelines..." class="w-full text-xs p-3 input-bg rounded-lg text-white resize-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button onclick="closeModal()" class="px-4 py-2 text-xs font-medium text-stone-400 hover:text-white">Cancel</button>
+          <button onclick="saveDisposition()" class="px-5 py-2 bg-[#d4af37] text-black font-bold text-xs uppercase tracking-wider rounded hover:bg-amber-400 transition-all flex items-center gap-1.5">
+            Commit Changes <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= MAIN DASHBOARD APPLICATION ================= -->
+    <div class="w-full mx-auto px-3 sm:px-4 md:px-8 flex-1 flex flex-col">
+      
+      <!-- Top Action Bar Header -->
+      <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-6 md:mb-8 pb-4 md:pb-6 border-b border-stone-800">
+        <div class="w-full lg:w-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-wider text-white">
+              GUILD <span class="text-[#d4af37] font-medium">&</span> BUILD
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] bg-amber-500/10 border border-amber-500/30 text-[#d4af37] rounded font-mono uppercase tracking-widest w-fit">Enterprise Suite</span>
+          </div>
+          <p class="text-stone-500 text-xs mt-1">
+            Global Sales & Pipelines Operations Control Panel
+          </p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-2 w-full lg:w-auto">
+          <!-- Navigation Tabs -->
+          <div class="bg-stone-900/80 p-1 rounded-xl border border-stone-800 flex flex-wrap gap-1 w-full sm:w-auto">
+            <button id="tab-pipeline" onclick="switchTab('pipeline')" class="px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-all bg-stone-800 text-[#d4af37] shadow w-full sm:w-auto">
+              Pipeline
+            </button>
+            <button id="tab-analytics" onclick="switchTab('analytics')" class="px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-all text-stone-400 hover:text-stone-200 w-full sm:w-auto">
+              Analytics
+            </button>
+            <button id="tab-pricing-intake" onclick="switchTab('pricing-intake')" class="px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-all text-stone-400 hover:text-stone-200 w-full sm:w-auto">
+              Pricing
+            </button>
+            <button id="tab-contact-leads" onclick="switchTab('contact-leads')" class="px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider rounded-lg transition-all text-stone-400 hover:text-stone-200 w-full sm:w-auto">
+              Contact Leads
+            </button>
+          </div>
+
+          <div class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide bg-emerald-950/30 text-emerald-400 border border-emerald-900/60 flex items-center gap-1.5 w-full sm:w-auto">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="hidden sm:inline">Realtime Sync</span>
+            <span class="sm:hidden">Live</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= PAGE 1: PIPELINE VIEW ================= -->
+      <div id="page-pipeline" class="space-y-8 flex-1 flex flex-col">
+        
+        <!-- Enhanced Metrics Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div class="panel-bg p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-stone-500 uppercase tracking-widest">Total Pipeline Volume</p>
+              <h3 id="metric-total" class="text-3xl font-black mt-1 text-white">0</h3>
+              <p class="text-[11px] text-stone-400 mt-1">Total inbound interactions</p>
+            </div>
+            <div class="p-3 bg-stone-900 border border-stone-800 rounded-xl text-stone-400"><i data-lucide="layers" class="w-6 h-6"></i></div>
+          </div>
+
+          <div class="panel-bg p-5 rounded-2xl flex items-center justify-between border-l-2 border-l-amber-500">
+            <div>
+              <p class="text-xs font-bold text-stone-500 uppercase tracking-widest">Active Outreach Backlog</p>
+              <h3 id="metric-pending" class="text-3xl font-black mt-1 text-amber-500">0</h3>
+              <p class="text-[11px] text-stone-400 mt-1">Awaiting interaction logs</p>
+            </div>
+            <div class="p-3 bg-amber-500/5 border border-amber-500/10 rounded-xl text-amber-500"><i data-lucide="clock" class="w-6 h-6"></i></div>
+          </div>
+
+          <div class="panel-bg p-5 rounded-2xl flex items-center justify-between border-l-2 border-l-emerald-500">
+            <div>
+              <p class="text-xs font-bold text-stone-500 uppercase tracking-widest">Successful Connections</p>
+              <h3 id="metric-reached" class="text-3xl font-black mt-1 text-emerald-400">0</h3>
+              <p id="metric-conversion-pct" class="text-[11px] text-emerald-500 font-semibold mt-1">0% Conversion Matrix</p>
+            </div>
+            <div class="p-3 bg-emerald-500/5 border border-emerald-500/10 rounded-xl text-emerald-400"><i data-lucide="phone-call" class="w-6 h-6"></i></div>
+          </div>
+
+          <div class="panel-bg p-5 rounded-2xl flex items-center justify-between border-l-2 border-l-rose-500">
+            <div>
+              <p class="text-xs font-bold text-stone-500 uppercase tracking-widest">Unreachable Leads</p>
+              <h3 id="metric-noreply" class="text-3xl font-black mt-1 text-rose-400">0</h3>
+              <p class="text-[11px] text-stone-400 mt-1">Marked as no-reply / dead</p>
+            </div>
+            <div class="p-3 bg-rose-500/5 border border-rose-500/10 rounded-xl text-rose-400"><i data-lucide="phone-missed" class="w-6 h-6"></i></div>
+          </div>
+        </section>
+
+        <!-- Main Stream Workspace Container -->
+        <main class="panel-bg rounded-2xl overflow-hidden flex-1 flex flex-col shadow-xl">
+          <div class="p-5 border-b border-stone-800 bg-stone-900/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 class="text-base font-bold text-white tracking-wide flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#d4af37]"></span> Live Inquiry Feed
+              </h2>
+              <p class="text-xs text-stone-500 mt-0.5">Sorts dynamically based on latest operational entry</p>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <label for="filter-status" class="text-xs text-stone-400 font-bold uppercase tracking-wider whitespace-nowrap">Pipeline Filter:</label>
+              <select id="filter-status" class="w-full sm:w-auto text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-amber-500">
+                <option value="all">Display All Transmissions</option>
+                <option value="pending">Pending Outreach Only</option>
+                <option value="contacted">Reached / Done Only</option>
+                <option value="no-reply">No Reply / Cold Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Stream Board Data View -->
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-stone-900/70 text-stone-400 text-[11px] font-bold uppercase tracking-widest border-b border-stone-800">
+                  <th class="p-4 w-[28%]">Client Profile</th>
+                  <th class="p-4 w-[22%]">Project & Classification</th>
+                  <th class="p-4 w-[28%]">Briefing & Executive Summary</th>
+                  <th class="p-4 text-center w-[22%]">Operational Directives</th>
+                </tr>
+              </thead>
+              <tbody id="leads-table-body" class="divide-y divide-stone-800/50 text-xs">
+                <tr id="empty-state">
+                  <td colspan="4" class="p-16 text-center text-stone-500 font-medium">
+                    <i data-lucide="database-zap" class="w-10 h-10 mx-auto text-stone-700 mb-3 block"></i>
+                    No production transmission logs synchronized. Awaiting interaction matrices...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+
+      <!-- ================= PAGE 2: ANALYTICS DECK ================= -->
+      <div id="page-analytics" class="space-y-6 hidden flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Conversion Ratios Card -->
+          <div class="panel-bg p-6 rounded-2xl flex flex-col">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-4 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-[#d4af37]"></i> Pipeline Conversion Index
+            </h3>
+            <div class="flex-1 flex flex-col justify-center space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-emerald-400 font-medium">Reached Success Rate</span>
+                  <span id="analysis-reached-pct" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-stone-900 rounded-full h-2 border border-stone-800">
+                  <div id="bar-reached-pct" class="bg-emerald-500 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-rose-400 font-medium">Unreachable Dropoff</span>
+                  <span id="analysis-noreply-pct" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-stone-900 rounded-full h-2 border border-stone-800">
+                  <div id="bar-noreply-pct" class="bg-rose-500 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-amber-500 font-medium">Untouched Backlog Rate</span>
+                  <span id="analysis-pending-pct" class="font-bold">0%</span>
+                </div>
+                <div class="w-full bg-stone-900 rounded-full h-2 border border-stone-800">
+                  <div id="bar-pending-pct" class="bg-amber-500 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Demand Breakdown -->
+          <div class="panel-bg p-6 rounded-2xl flex flex-col">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-4 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4 text-[#d4af37]"></i> Project Classification Share
+            </h3>
+            <div id="analytics-product-list" class="space-y-3 flex-1 overflow-y-auto max-h-[160px] pr-2">
+              <p class="text-xs text-stone-500 text-center py-4">No structural project categorization data parsed.</p>
+            </div>
+          </div>
+
+          <!-- Team Activity / Efficiency Card -->
+          <div class="panel-bg p-6 rounded-2xl flex flex-col">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-4 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-[#d4af37]"></i> Core Operational Processing Velocity
+            </h3>
+            <div class="flex-1 flex flex-col justify-center text-center space-y-2">
+              <div class="text-4xl font-black text-white" id="analytics-processed-count">0</div>
+              <p class="text-xs font-medium text-stone-400 uppercase tracking-widest">Total Accounts Logged & Audited</p>
+              <p class="text-[11px] text-stone-500 pt-2 border-t border-stone-800/60 max-w-xs mx-auto">
+                Represents aggregate pipeline items transitioned out of initial pending states.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Narrative Feed / Audit Log View -->
+        <div class="panel-bg rounded-2xl p-6">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-4 flex items-center gap-2">
+            <i data-lucide="message-square" class="w-4 h-4 text-[#d4af37]"></i> Historical Disposition Notes Summary Archive
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="text-stone-500 text-[10px] font-bold uppercase tracking-widest border-b border-stone-800 pb-2">
+                  <th class="pb-3 w-[25%]">Contact Identity</th>
+                  <th class="pb-3 w-[15%]">Final State Outcome</th>
+                  <th class="pb-3 w-[60%]">Documented Agent Internal Comments</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-comments-body" class="divide-y divide-stone-800/40 text-xs">
+                <tr>
+                  <td colspan="3" class="py-8 text-center text-stone-500">No agent feedback records extracted.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 3: PRICING INTAKE VIEW ================= -->
+      <div id="page-pricing-intake" class="space-y-8 hidden flex-1 flex-col">
+        <main class="panel-bg rounded-2xl overflow-hidden flex-1 flex flex-col shadow-xl">
+          <div class="p-5 border-b border-stone-800 bg-stone-900/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 class="text-base font-bold text-white tracking-wide flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#d4af37]"></span> Pricing Intake Submissions
+              </h2>
+              <p class="text-xs text-stone-500 mt-0.5">Leads submitted from the public pricing calculator.</p>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <label for="filter-status-pricing" class="text-xs text-stone-400 font-bold uppercase tracking-wider whitespace-nowrap">Pipeline Filter:</label>
+              <select id="filter-status-pricing" class="w-full sm:w-auto text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-amber-500">
+                <option value="all">Display All Transmissions</option>
+                <option value="pending">Pending Outreach Only</option>
+                <option value="contacted">Reached / Done Only</option>
+                <option value="no-reply">No Reply / Cold Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-stone-900/70 text-stone-400 text-[11px] font-bold uppercase tracking-widest border-b border-stone-800">
+                  <th class="p-4 w-[14%]">Client Profile</th>
+                  <th class="p-4 w-[10%]">Package</th>
+                  <th class="p-4 w-[10%]">Base (Archtype)</th>
+                  <th class="p-4 w-[10%]">Energy (Complexity)</th>
+                  <th class="p-4 w-[10%]">Features</th>
+                  <th class="p-4 w-[10%]">Timeline</th>
+                  <th class="p-4 w-[11%]">Total Investment</th>
+                  <th class="p-4 w-[20%]">Notes / Brief</th>
+                  <th class="p-4 text-center w-[15%]">Operational Directives</th>
+                </tr>
+              </thead>
+              <tbody id="pricing-intake-table-body" class="divide-y divide-stone-800/50 text-xs">
+                <!-- Rows will be injected here -->
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+
+      <!-- ================= PAGE 4: CONTACT LEADS VIEW ================= -->
+      <div id="page-contact-leads" class="space-y-8 hidden flex-1 flex-col">
+        <main class="panel-bg rounded-2xl overflow-hidden flex-1 flex flex-col shadow-xl">
+          <div class="p-5 border-b border-stone-800 bg-stone-900/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h2 class="text-base font-bold text-white tracking-wide flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#d4af37]"></span> Contact Form Leads
+              </h2>
+              <p class="text-xs text-stone-500 mt-0.5">Leads submitted from the contact page form.</p>
+            </div>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <label for="filter-status-contact" class="text-xs text-stone-400 font-bold uppercase tracking-wider whitespace-nowrap">Pipeline Filter:</label>
+              <select id="filter-status-contact" class="w-full sm:w-auto text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white font-medium focus:outline-none focus:border-amber-500">
+                <option value="all">Display All Transmissions</option>
+                <option value="pending">Pending Outreach Only</option>
+                <option value="contacted">Reached / Done Only</option>
+                <option value="no-reply">No Reply / Cold Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-stone-900/70 text-stone-400 text-[11px] font-bold uppercase tracking-widest border-b border-stone-800">
+                  <th class="p-4 w-[20%]">Client Profile</th>
+                  <th class="p-4 w-[15%]">Project Type</th>
+                  <th class="p-4 w-[15%]">Budget</th>
+                  <th class="p-4 w-[15%]">Timeline</th>
+                  <th class="p-4 w-[35%]">Technical Brief</th>
+                  <th class="p-4 text-center w-[10%]">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contact-leads-table-body" class="divide-y divide-stone-800/50 text-xs">
+                <!-- Rows will be injected here -->
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Footer removed for admin panel -->
+
+    <!-- Firebase App Modules Configuration Setup -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+      // Precise Core Firebase Database configuration object parameters
+      const firebaseConfig = {
+        apiKey: "AIzaSyD6wbhwApdVkqc3jkyxqy0v31QIf-xZZHo",
+        authDomain: "guildnbuild-f7a30.firebaseapp.com",
+        projectId: "guildnbuild-f7a30",
+        storageBucket: "guildnbuild-f7a30.firebasestorage.app",
+        messagingSenderId: "415521646706",
+        appId: "1:415521646706:web:2dd4635bd068ef9988faeb",
+        measurementId: "G-0Y20N1C6EM",
+      };
+
+      // Module Instantiation
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const inquiriesRef = ref(db, "inquiries");
+
+      // Elements Selection Block
+      const tableBody = document.getElementById("leads-table-body");
+      const filterStatus = document.getElementById("filter-status");
+      const pricingIntakeTableBody = document.getElementById("pricing-intake-table-body");
+      const filterStatusPricing = document.getElementById("filter-status-pricing");
+      const contactLeadsTableBody = document.getElementById("contact-leads-table-body");
+      const filterStatusContact = document.getElementById("filter-status-contact");
+
+      // Pricing form intake (from pricing.html)
+      // pricing.html stores a payload in localStorage under this key.
+      const intakeKey = 'guildbuild_pricing_intake';
+      let pricingIntakePayload = null;
+      try {
+        const raw = localStorage.getItem(intakeKey);
+        pricingIntakePayload = raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        console.warn('Failed to parse pricing intake payload:', e);
+      }
+
+      if (pricingIntakePayload) {
+        console.log('Loaded pricing intake payload:', pricingIntakePayload);
+        // Map into the existing form fields that are already in salesandreach.html.
+        // The actual form exists as #projectForm with radio inputs name="projectType" and a textarea
+        // is not present in this page; we will add the summary into the technical brief later in this task.
+        // For now we store it as hidden in DOM dataset.
+        document.documentElement.dataset.pricingPackageId = pricingIntakePayload.packageId || '';
+        document.documentElement.dataset.pricingPackageName = pricingIntakePayload.packageName || '';
+        document.documentElement.dataset.pricingArchitectureBaseName = pricingIntakePayload.architectureBaseName || '';
+        document.documentElement.dataset.pricingEnergyName = pricingIntakePayload.energyName || '';
+        document.documentElement.dataset.pricingTotalInvestment = String(pricingIntakePayload.totalInvestment || '');
+      }
+
+
+      // App Global Variable State Dictionaries
+      let allLeads = {};
+      let activeKey = null;
+      let selectedStatus = null;
+      let currentPin = "";
+      const MASTER_PIN = "2026"; // Secure selection access code credential
+
+      // System Authentication Keypad Handler Logic
+      window.pressKey = function(num) {
+        if(currentPin.length < 4) {
+          currentPin += num;
+          updatePinDots();
+        }
+        if(currentPin.length === 4) {
+          setTimeout(submitPin, 150);
+        }
+      };
+
+      window.clearPin = function() {
+        currentPin = "";
+        updatePinDots();
+        document.getElementById("auth-error").classList.add("invisible");
+      };
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll("#pin-dots span");
+        dots.forEach((dot, index) => {
+          if (index < currentPin.length) {
+            dot.className = "w-4 h-4 rounded-full bg-[#d4af37] border-2 border-[#d4af37] inline-block shadow-[0_0_8px_#d4af37]";
+          } else {
+            dot.className = "w-4 h-4 rounded-full border-2 border-stone-700 bg-transparent inline-block";
+          }
+        });
+      }
+
+      window.submitPin = function() {
+        if (currentPin === MASTER_PIN) {
+          document.getElementById("auth-overlay").classList.add("hidden");
+          lucide.createIcons();
+        } else {
+          document.getElementById("auth-error").classList.remove("invisible");
+          currentPin = "";
+          updatePinDots();
+        }
+      };
+
+      // Modular Application UI Tab Views Switch Engine
+      window.switchTab = function(target) {
+        const pipePage = document.getElementById("page-pipeline");
+        const polyPage = document.getElementById("page-analytics");
+        const pricingPage = document.getElementById("page-pricing-intake");
+        const contactPage = document.getElementById("page-contact-leads");
+
+        const pipeTabBtn = document.getElementById("tab-pipeline");
+        const polyTabBtn = document.getElementById("tab-analytics");
+        const pricingTabBtn = document.getElementById("tab-pricing-intake");
+        const contactTabBtn = document.getElementById("tab-contact-leads");
+
+        // Hide all pages
+        [pipePage, polyPage, pricingPage, contactPage].forEach(p => {
+          p.classList.add("hidden");
+          p.classList.remove("flex");
+        });
+        // Reset all tab styles
+        [pipeTabBtn, polyTabBtn, pricingTabBtn, contactTabBtn].forEach(b => {
+          b.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all text-stone-400 hover:text-stone-200";
+        });
+
+        // Activate the target tab and page
+        if (target === 'pipeline') {
+          pipePage.classList.remove("hidden");
+          pipePage.classList.add("flex");
+          pipeTabBtn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all bg-stone-800 text-[#d4af37] shadow";
+        } else if (target === 'analytics') {
+          polyPage.classList.remove("hidden");
+          polyTabBtn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all bg-stone-800 text-[#d4af37] shadow";
+          renderAnalytics();
+        } else if (target === 'pricing-intake') {
+          pricingPage.classList.remove("hidden");
+          pricingPage.classList.add("flex");
+          pricingTabBtn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all bg-stone-800 text-[#d4af37] shadow";
+        } else if (target === 'contact-leads') {
+          contactPage.classList.remove("hidden");
+          contactPage.classList.add("flex");
+          contactTabBtn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all bg-stone-800 text-[#d4af37] shadow";
+          renderContactLeads();
+        }
+
+        if (target !== 'analytics') {
+            polyPage.classList.add("hidden");
+        }
+      };
+
+      // Render Contact Leads (from contact.html form)
+      function renderContactLeads() {
+        const filterValue = filterStatusContact.value;
+        contactLeadsTableBody.innerHTML = "";
+
+        const sortedKeys = Object.keys(allLeads)
+          .filter(key => {
+            const lead = allLeads[key];
+            return (lead.projectType || '').includes('Contact Form');
+          })
+          .reverse();
+
+        if (sortedKeys.length === 0) {
+          contactLeadsTableBody.innerHTML = `<tr><td colspan="6" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="inbox" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No contact form leads yet.</td></tr>`;
+          lucide.createIcons();
+          return;
+        }
+
+        let renderedCount = 0;
+
+        sortedKeys.forEach((key) => {
+          const lead = allLeads[key];
+          const status = lead.status || "pending";
+
+          if (filterValue !== "all" && filterValue !== status) return;
+          renderedCount++;
+
+          const formattedDate = lead.timestamp ? new Date(lead.timestamp).toLocaleString() : "N/A";
+
+          let badgeStatusMarkup = '';
+          if (status === 'contacted') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-950/40 text-emerald-400 border border-emerald-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Reached Done</span>`;
+          } else if (status === 'no-reply') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-rose-950/40 text-rose-400 border border-rose-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Cold No-Reply</span>`;
+          } else {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-amber-950/40 text-amber-500 border border-amber-900/40 uppercase tracking-wider animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Outbound Pending</span>`;
+          }
+
+          const projectType = lead.projectType ? lead.projectType.replace('Contact Form // ', '') : '---';
+          const budget = lead.budget || '---';
+          const timeline = lead.timeline || '---';
+          const brief = lead.technicalBrief || "No technical brief submitted.";
+
+          const rowHTML = `
+          <tr class="hover:bg-stone-900/40 border-b border-stone-900 transition-all">
+            <td class="p-4">
+              <div class="font-bold text-white text-sm tracking-wide">${escapeHTML(lead.fullName || "Anonymous Profile")}</div>
+              <div class="text-stone-400 font-medium mt-0.5">${escapeHTML(lead.email || "No Email Logged")}</div>
+              <div class="text-stone-500 text-[11px] font-mono mt-1 flex items-center gap-1">${lead.phone ? `<i data-lucide="phone" class="w-3 h-3 text-stone-600"></i> ${escapeHTML(lead.phone)}` : ''}</div>
+              <div class="text-[10px] text-stone-600 font-mono mt-1">${formattedDate}</div>
+            </td>
+            <td class="p-4">
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wide bg-stone-900 text-stone-300 border border-stone-800">
+                ${escapeHTML(projectType)}
+              </span>
+              <div class="mt-1.5">${badgeStatusMarkup}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm">${escapeHTML(budget)}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm capitalize">${escapeHTML(timeline)}</div>
+            </td>
+            <td class="p-4">
+              <div class="bg-stone-900/40 border border-stone-800/40 p-3 rounded-xl max-h-[100px] overflow-y-auto">
+                <p class="text-[11px] text-stone-400 font-medium leading-relaxed whitespace-pre-wrap">${escapeHTML(brief)}</p>
+              </div>
+              ${lead.dispositionComment ? `
+                <div class="mt-2 text-[11px] bg-amber-500/5 border border-amber-500/10 rounded-lg p-2 text-amber-400/90 italic flex gap-1 items-start">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#d4af37]"></i>
+                  <div><span class="font-bold not-italic text-[#d4af37]">Log:</span> "${escapeHTML(lead.dispositionComment)}"</div>
+                </div>
+              ` : ''}
+            </td>
+            <td class="p-4">
+              <div class="flex flex-col gap-2 max-w-[160px] mx-auto">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <a href="mailto:${lead.email}?subject=Guild %26 Build Contact Inquiry" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center text-[11px]">
+                    <i data-lucide="mail" class="w-3 h-3"></i>
+                  </a>
+                  <a href="tel:${lead.phone ? lead.phone.replace(/\s+/g, "") : ""}" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center text-[11px] ${lead.phone ? "" : "opacity-30 pointer-events-none"}">
+                    <i data-lucide="phone" class="w-3 h-3"></i>
+                  </a>
+                </div>
+                <button onclick="openDispositionModal('${key}')" class="w-full py-2 bg-[#d4af37]/10 hover:bg-[#d4af37] text-[#d4af37] hover:text-black font-bold uppercase tracking-wider rounded-lg border border-[#d4af37]/30 hover:border-transparent transition-all flex items-center justify-center gap-1 text-[10px]">
+                  <i data-lucide="shield-alert" class="w-3 h-3"></i> Update Pipeline
+                </button>
+              </div>
+            </td>
+          </tr>
+          `;
+          contactLeadsTableBody.insertAdjacentHTML("beforeend", rowHTML);
+        });
+
+        lucide.createIcons();
+        if (renderedCount === 0) {
+          contactLeadsTableBody.innerHTML = `<tr><td colspan="6" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="filter-x" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No matching contact form leads.</td></tr>`;
+          lucide.createIcons();
+        }
+      }
+
+      // Realtime Streaming Server Callback Hook Connection 
+      onValue(inquiriesRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          tableBody.innerHTML = `
+            <tr id="empty-state">
+              <td colspan="4" class="p-16 text-center text-stone-500 font-medium">
+                <i data-lucide="database-zap" class="w-10 h-10 mx-auto text-stone-700 mb-3 block"></i>
+                No production transmission logs synchronized. Awaiting interaction matrices...
+              </td>
+            </tr>`;
+          updateMetrics({});
+          allLeads = {};
+          return;
+        }
+
+        allLeads = data;
+        renderLeads();
+        renderPricingIntakeLeads();
+        renderContactLeads();
+        updateMetrics(data);
+        if(!document.getElementById("page-analytics").classList.contains("hidden")) {
+          renderAnalytics();
+        }
+      });
+
+      // UI Generator Render Framework Data Layout Table Row Elements
+      function renderTable(targetBody, filterValue, isPricingIntake) {
+        targetBody.innerHTML = "";
+
+        const sortedKeys = Object.keys(allLeads)
+          .filter(key => {
+            const lead = allLeads[key];
+            const isPricingLead = (lead.projectType || '').includes('Pricing Intake');
+            return isPricingIntake ? isPricingLead : !isPricingLead;
+          })
+          .reverse();
+
+        if (sortedKeys.length === 0) {
+            targetBody.innerHTML = `<tr><td colspan="4" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="inbox" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No transmissions in this category yet.</td></tr>`;
+            lucide.createIcons();
+            return;
+        }
+
+
+        let renderedCount = 0;
+
+        sortedKeys.forEach((key) => {
+          const lead = allLeads[key];
+          const status = lead.status || "pending";
+
+          
+
+          if (filterValue !== "all" && filterValue !== status) return;
+          renderedCount++;
+
+          const formattedDate = lead.timestamp ? new Date(lead.timestamp).toLocaleString() : "N/A";
+          
+          let badgeStatusMarkup = '';
+          if(status === 'contacted') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-950/40 text-emerald-400 border border-emerald-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Reached Done</span>`;
+          } else if(status === 'no-reply') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-rose-950/40 text-rose-400 border border-rose-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Cold No-Reply</span>`;
+          } else {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-amber-950/40 text-amber-500 border border-amber-900/40 uppercase tracking-wider animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Outbound Pending</span>`;
+          }
+
+          const rowHTML = `
+          <tr class="hover:bg-stone-900/40 border-b border-stone-900 transition-all">
+            <td class="p-4">
+              <div class="font-bold text-white text-sm tracking-wide">${escapeHTML(lead.fullName || "Anonymous Profile")}</div>
+              <div class="text-stone-400 font-medium mt-0.5">${escapeHTML(lead.email || "No Digital Identity Logged")}</div>
+              <div class="text-stone-500 text-[11px] font-mono mt-1 flex items-center gap-1">${lead.phone ? `<i data-lucide="phone" class="w-3 h-3 text-stone-600"></i> ${escapeHTML(lead.phone)}` : ''}</div>
+              <div class="text-[10px] text-stone-600 font-mono mt-1">${formattedDate}</div>
+            </td>
+            <td class="p-4 vertical-align-top">
+              <div class="text-stone-300 font-bold tracking-wide">${escapeHTML(lead.company || "Direct Personal Account")}</div>
+              <div class="mt-1.5 block">${badgeStatusMarkup}</div>
+              <span class="inline-block px-2 py-0.5 mt-2 rounded text-[10px] font-mono font-bold tracking-wide bg-stone-900 text-stone-400 border border-stone-800">
+                ${escapeHTML(lead.projectType || "General Structural Inquiry")}
+              </span>
+            </td>
+            <td class="p-4">
+              <div class="bg-stone-900/40 border border-stone-800/40 p-3 rounded-xl max-h-[110px] overflow-y-auto">
+                <p class="text-xs text-stone-400 font-medium leading-relaxed whitespace-pre-wrap">${escapeHTML(lead.technicalBrief || "No technical specification brief submitted.")}</p>
+              </div>
+              ${lead.dispositionComment ? `
+                <div class="mt-2 text-[11px] bg-amber-500/5 border border-amber-500/10 rounded-lg p-2 text-amber-400/90 italic flex gap-1 items-start">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#d4af37]"></i>
+                  <div><span class="font-bold not-italic text-[#d4af37]">Log:</span> "${escapeHTML(lead.dispositionComment)}"</div>
+                </div>
+              ` : ''}
+            </td>
+            <td class="p-4">
+              <div class="flex flex-col gap-2 max-w-[190px] mx-auto">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <a href="mailto:${lead.email}?subject=Guild %26 Build Portfolio Inquiry" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center">
+                    <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email
+                  </a>
+                  <a href="tel:${lead.phone ? lead.phone.replace(/\s+/g, "") : ""}" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center ${lead.phone ? "" : "opacity-30 pointer-events-none"}">
+                    <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+                  </a>
+                </div>
+                
+                <button
+                  onclick="openDispositionModal('${key}')"
+                  class="w-full py-2 bg-[#d4af37]/10 hover:bg-[#d4af37] text-[#d4af37] hover:text-black font-bold uppercase tracking-wider rounded-lg border border-[#d4af37]/30 hover:border-transparent transition-all flex items-center justify-center gap-1 text-[11px]"
+                >
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Update Pipeline
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+          targetBody.insertAdjacentHTML("beforeend", rowHTML);
+        });
+
+        lucide.createIcons();
+        if (renderedCount === 0) {
+          targetBody.innerHTML = `<tr><td colspan="4" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="filter-x" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No production logs matching selected pipeline filtering options.</td></tr>`;
+          lucide.createIcons();
+        }
+      }
+
+      function renderLeads() {
+        const filterValue = filterStatus.value;
+        renderTable(tableBody, filterValue, false);
+      }
+
+      function renderPricingIntakeLeads() {
+        const filterValue = filterStatusPricing.value;
+        pricingIntakeTableBody.innerHTML = "";
+
+        const sortedKeys = Object.keys(allLeads)
+          .filter(key => {
+            const lead = allLeads[key];
+            return (lead.projectType || '').includes('Pricing Intake');
+          })
+          .reverse();
+
+        if (sortedKeys.length === 0) {
+          pricingIntakeTableBody.innerHTML = `<tr><td colspan="9" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="inbox" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No pricing intake transmissions yet.</td></tr>`;
+          lucide.createIcons();
+          return;
+        }
+
+        let renderedCount = 0;
+
+        sortedKeys.forEach((key) => {
+          const lead = allLeads[key];
+          const status = lead.status || "pending";
+
+          if (filterValue !== "all" && filterValue !== status) return;
+          renderedCount++;
+
+          const formattedDate = lead.timestamp ? new Date(lead.timestamp).toLocaleString() : "N/A";
+
+          let badgeStatusMarkup = '';
+          if (status === 'contacted') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-950/40 text-emerald-400 border border-emerald-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Reached Done</span>`;
+          } else if (status === 'no-reply') {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-rose-950/40 text-rose-400 border border-rose-900/40 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Cold No-Reply</span>`;
+          } else {
+            badgeStatusMarkup = `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded font-bold bg-amber-950/40 text-amber-500 border border-amber-900/40 uppercase tracking-wider animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Outbound Pending</span>`;
+          }
+
+          // Pricing-specific fields from Firebase
+          const packageName = lead.packageName || '---';
+          const archBase = lead.architectureBaseName || '---';
+          const energy = lead.energyName || '---';
+          const features = lead.features || '---';
+          const timeline = lead.timeline || '---';
+          const totalInv = lead.totalInvestment ? '₹' + Number(lead.totalInvestment).toLocaleString('en-IN') : '---';
+          const briefText = lead.technicalBrief || "No specification brief submitted.";
+
+          const rowHTML = `
+          <tr class="hover:bg-stone-900/40 border-b border-stone-900 transition-all">
+            <td class="p-4">
+              <div class="font-bold text-white text-sm tracking-wide">${escapeHTML(lead.fullName || "Anonymous Profile")}</div>
+              <div class="text-stone-400 font-medium mt-0.5">${escapeHTML(lead.email || "No Email Logged")}</div>
+              <div class="text-stone-500 text-[11px] font-mono mt-1">${lead.phone ? escapeHTML(lead.phone) : ''}</div>
+              <div class="text-[10px] text-stone-600 font-mono mt-1">${formattedDate}</div>
+              <div class="mt-1.5">${badgeStatusMarkup}</div>
+            </td>
+            <td class="p-4">
+              <span class="inline-block px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wide bg-stone-900 text-stone-300 border border-stone-700">
+                ${escapeHTML(packageName)}
+              </span>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm">${escapeHTML(archBase)}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm">${escapeHTML(energy)}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm">${escapeHTML(features)}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-stone-300 font-bold text-sm">${escapeHTML(timeline)}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-[#d4af37] font-black text-base tabular-nums">${totalInv}</div>
+            </td>
+            <td class="p-4">
+              <div class="bg-stone-900/40 border border-stone-800/40 p-3 rounded-xl max-h-[100px] overflow-y-auto">
+                <p class="text-[11px] text-stone-400 font-medium leading-relaxed whitespace-pre-wrap">${escapeHTML(briefText)}</p>
+              </div>
+              ${lead.dispositionComment ? `
+                <div class="mt-2 text-[11px] bg-amber-500/5 border border-amber-500/10 rounded-lg p-2 text-amber-400/90 italic flex gap-1 items-start">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#d4af37]"></i>
+                  <div><span class="font-bold not-italic text-[#d4af37]">Log:</span> "${escapeHTML(lead.dispositionComment)}"</div>
+                </div>
+              ` : ''}
+            </td>
+            <td class="p-4">
+              <div class="flex flex-col gap-2 max-w-[160px] mx-auto">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <a href="mailto:${lead.email}?subject=Guild %26 Build Pricing Inquiry" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center text-[11px]">
+                    <i data-lucide="mail" class="w-3 h-3"></i>
+                  </a>
+                  <a href="tel:${lead.phone ? lead.phone.replace(/\s+/g, "") : ""}" class="flex items-center justify-center gap-1 py-2 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold border border-stone-700 rounded-lg transition-all text-center text-[11px] ${lead.phone ? "" : "opacity-30 pointer-events-none"}">
+                    <i data-lucide="phone" class="w-3 h-3"></i>
+                  </a>
+                </div>
+                <button onclick="openDispositionModal('${key}')" class="w-full py-2 bg-[#d4af37]/10 hover:bg-[#d4af37] text-[#d4af37] hover:text-black font-bold uppercase tracking-wider rounded-lg border border-[#d4af37]/30 hover:border-transparent transition-all flex items-center justify-center gap-1 text-[10px]">
+                  <i data-lucide="shield-alert" class="w-3 h-3"></i> Update Pipeline
+                </button>
+              </div>
+            </td>
+          </tr>
+          `;
+          pricingIntakeTableBody.insertAdjacentHTML("beforeend", rowHTML);
+        });
+
+        lucide.createIcons();
+        if (renderedCount === 0) {
+          pricingIntakeTableBody.innerHTML = `<tr><td colspan="9" class="p-16 text-center text-stone-500 font-medium"><i data-lucide="filter-x" class="w-8 h-8 mx-auto text-stone-700 mb-2 block"></i>No matching pricing intake transmissions.</td></tr>`;
+          lucide.createIcons();
+        }
+      }
+
+      // Live Structural Metadata Analytics Parser Engines
+      function updateMetrics(data) {
+        const keys = Object.keys(data);
+        const total = keys.length;
+        let pending = 0;
+        let reached = 0;
+        let noreply = 0;
+
+        keys.forEach((key) => {
+          const s = data[key].status || "pending";
+          if (s === "pending") pending++;
+          if (s === "contacted") reached++;
+          if (s === "no-reply") noreply++;
+        });
+
+        document.getElementById("metric-total").innerText = total;
+        document.getElementById("metric-pending").innerText = pending;
+        document.getElementById("metric-reached").innerText = reached;
+        document.getElementById("metric-noreply").innerText = noreply;
+
+        const convPct = total > 0 ? Math.round((reached / total) * 100) : 0;
+        document.getElementById("metric-conversion-pct").innerText = `${convPct}% Gross Conversion Index`;
+      }
+
+      // Render Sales Analysis Page View
+      function renderAnalytics() {
+        const keys = Object.keys(allLeads);
+        const total = keys.length;
+        
+        let pending = 0, reached = 0, noreply = 0;
+        let productCounts = {};
+        let commentsHTML = "";
+
+        keys.forEach(key => {
+          const lead = allLeads[key];
+          const status = lead.status || "pending";
+          
+          if(status === 'pending') pending++;
+          if(status === 'contacted') reached++;
+          if(status === 'no-reply') noreply++;
+
+          // Clean up project type for display
+          let type = lead.projectType || "General Inquiry";
+          if (type.includes('Contact Form // ')) {
+            type = type.replace('Contact Form // ', 'Contact: ');
+          } else if (type.includes('Pricing Intake // ')) {
+            type = type.replace('Pricing Intake // ', 'Pricing: ');
+          }
+          productCounts[type] = (productCounts[type] || 0) + 1;
+
+          if (lead.dispositionComment) {
+            let statusBadge = '';
+            if(status === 'contacted') statusBadge = '<span class="text-emerald-400 font-bold uppercase tracking-wider text-[10px]">✓ Reached Done</span>';
+            if(status === 'no-reply') statusBadge = '<span class="text-rose-400 font-bold uppercase tracking-wider text-[10px]">⚠ Cold/No Reply</span>';
+            
+            commentsHTML += `
+              <tr class="border-b border-stone-900 hover:bg-stone-900/20 transition-all">
+                <td class="py-3 pr-2 font-bold text-white">${escapeHTML(lead.fullName || 'Anonymous')} <span class="block text-[10px] text-stone-500 font-normal">${escapeHTML(lead.company || 'N/A')}</span></td>
+                <td class="py-3">${statusBadge}</td>
+                <td class="py-3 text-stone-400 font-medium italic">"${escapeHTML(lead.dispositionComment)}"</td>
+              </tr>
+            `;
+          }
+        });
+
+        // Compute Metric Conversion Ratios Percentage Figures
+        const reachedPct = total > 0 ? Math.round((reached / total) * 100) : 0;
+        const noreplyPct = total > 0 ? Math.round((noreply / total) * 100) : 0;
+        const pendingPct = total > 0 ? Math.round((pending / total) * 100) : 0;
+
+        document.getElementById("analysis-reached-pct").innerText = `${reachedPct}%`;
+        document.getElementById("bar-reached-pct").style.width = `${reachedPct}%`;
+
+        document.getElementById("analysis-noreply-pct").innerText = `${noreplyPct}%`;
+        document.getElementById("bar-noreply-pct").style.width = `${noreplyPct}%`;
+
+        document.getElementById("analysis-pending-pct").innerText = `${pendingPct}%`;
+        document.getElementById("bar-pending-pct").style.width = `${pendingPct}%`;
+
+        document.getElementById("analytics-processed-count").innerText = (reached + noreply);
+
+        // Generate dynamic categorical item lists elements markup layout
+        const productListContainer = document.getElementById("analytics-product-list");
+        productListContainer.innerHTML = "";
+        
+        const sortedProducts = Object.entries(productCounts).sort((a,b) => b[1] - a[1]);
+        if(sortedProducts.length === 0) {
+          productListContainer.innerHTML = '<p class="text-xs text-stone-500 text-center py-4">No structural project categorization data parsed.</p>';
+        } else {
+          sortedProducts.forEach(([prodName, count]) => {
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            productListContainer.innerHTML += `
+              <div class="text-xs">
+                <div class="flex justify-between text-stone-300 font-medium mb-1">
+                  <span class="truncate pr-2">${escapeHTML(prodName)}</span>
+                  <span class="font-bold text-stone-400">${count} <span class="text-[10px] text-stone-600 font-normal">(${pct}%)</span></span>
+                </div>
+                <div class="w-full bg-stone-900 h-1 rounded-full"><div class="bg-amber-500 h-1 rounded-full" style="width: ${pct}%"></div></div>
+              </div>
+            `;
+          });
+        }
+
+        const commBody = document.getElementById("analytics-comments-body");
+        commBody.innerHTML = commentsHTML ? commentsHTML : '<tr><td colspan="3" class="py-8 text-center text-stone-500 font-medium">No recorded internal operational disposition logs parsed.</td></tr>';
+        lucide.createIcons();
+      }
+
+      // Interactive Action Workspace Modal Controller Flow Rules Engine
+      window.openDispositionModal = function(key) {
+        activeKey = key;
+        selectedStatus = allLeads[key].status || "pending";
+        document.getElementById("disposition-comment").value = allLeads[key].dispositionComment || "";
+        
+        updateModalButtons();
+        
+        const modal = document.getElementById("disposition-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      };
+
+      window.setTargetStatus = function(status) {
+        selectedStatus = status;
+        updateModalButtons();
+      };
+
+      function updateModalButtons() {
+        const btnReached = document.getElementById("btn-disp-reached");
+        const btnNoReply = document.getElementById("btn-disp-noreply");
+
+        if (selectedStatus === 'contacted') {
+          btnReached.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.1)]";
+          btnNoReply.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-500 hover:text-stone-300";
+        } else if (selectedStatus === 'no-reply') {
+          btnReached.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-500 hover:text-stone-300";
+          btnNoReply.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-[0_0_10px_rgba(244,63,94,0.1)]";
+        } else {
+          btnReached.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-400 hover:text-stone-200";
+          btnNoReply.className = "flex items-center justify-center gap-2 py-3 border rounded-lg text-xs font-bold uppercase tracking-wider transition-all border-stone-800 bg-stone-900 text-stone-400 hover:text-stone-200";
+        }
+      }
+
+      window.closeModal = function() {
+        document.getElementById("disposition-modal").classList.add("hidden");
+        document.getElementById("disposition-modal").classList.remove("flex");
+        activeKey = null;
+        selectedStatus = null;
+      };
+
+      window.saveDisposition = function() {
+        const commentValue = document.getElementById("disposition-comment").value.trim();
+        
+        if(selectedStatus === 'pending') {
+          alert("Operational Failure: Please choose an outcome tracking disposition state: 'Reached Done' or 'No Reply / Cold'.");
+          return;
+        }
+        if(!commentValue) {
+          alert("Operational Requirement: Internal structural feedback interaction comment notes are required before updating account records.");
+          return;
+        }
+
+        const updates = {};
+        updates[`/inquiries/${activeKey}/status`] = selectedStatus;
+        updates[`/inquiries/${activeKey}/dispositionComment`] = commentValue;
+        
+        update(ref(db), updates)
+          .then(() => {
+            closeModal();
+          })
+          .catch((error) => {
+            alert("Database Synch Transaction Refused: " + error.message);
+          });
+      };
+
+      // Configuration Form Event Triggers
+      filterStatus.addEventListener("change", renderLeads);
+      filterStatusPricing.addEventListener("change", renderPricingIntakeLeads);
+      filterStatusContact.addEventListener("change", renderContactLeads);
+
+      // XSS Injection Sanitization Protection Escape Helper Utility
+      function escapeHTML(str) {
+        if (!str) return "";
+        return str.replace(/[&<>'"]/g, tag => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          "'": "&#39;",
+          '"': "&quot;"
+        })[tag] || tag);
+      }
+
+      // Initialize default icon loading parameters configurations layout
+      window.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+      });
+    </script>
+    <script src="global/global.js"></script>
+
+  </body>
+</html>
